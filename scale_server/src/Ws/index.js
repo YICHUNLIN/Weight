@@ -21,15 +21,15 @@ function Ws(server, ctx){
 Ws.prototype.registNotifyServices = function(){
     const {ScaleObserveController, RFIDObserveController} = this.ctx.controller;
     ScaleObserveController.regist("WS-NOTIFY", (err) => {
-        Object.values(this.sockets).forEach(s => s.emit('on_scale_err', err))
+        Object.values(this.sockets).forEach(s => s.socket.emit('on_scale_err', err))
     }, (data) => {
-        Object.values(this.sockets).forEach(s => s.emit('on_scale', data))
+        Object.values(this.sockets).forEach(s => s.socket.emit('on_scale', data))
     })
 
     RFIDObserveController.regist("WS-NOTIFY", (err) => {
-        Object.values(this.sockets).forEach(s => s.emit('on_rfid_err', err))
+        Object.values(this.sockets).forEach(s => s.socket.emit('on_rfid_err', err))
     }, (data) => {
-        Object.values(this.sockets).forEach(s => s.emit('on_rfid', data))
+        Object.values(this.sockets).forEach(s => s.socket.emit('on_rfid', data))
     })
 }
 
