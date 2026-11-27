@@ -1,4 +1,5 @@
 const fs = require('fs');
+const cctv = require('../utils/cctv');
 
 function Record(context){
     this.context = context;
@@ -65,6 +66,60 @@ Record.prototype.createSupplementary = function(date, data){
     })
 }
 
+
+/**
+ * @description 紀錄的資料夾,date 或 id 格式不對(防止路徑跳脫)或不存在時回傳 null
+ * @param {*} date YYYY-MM-DD
+ * @param {*} id
+ * @returns
+ */
+Record.prototype.dir = function(date, id){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(`${date}`) || !/^\d+$/.test(`${id}`)) return null;
+    const p = `${this.path}/${date}/${id}`;
+    return fs.existsSync(p) ? p : null;
+}
+
+/**
+ * @description 擷取CCTV截圖存到紀錄的資料夾,不更動 metadata.json
+ * @param {*} date
+ * @param {*} id
+ * @returns
+ */
+Record.prototype.captureSnapshots = function(date, id){
+    const p = this.dir(date, id);
+    const streams = cctv.getStreams(this.context.models.Config);
+    if (!p || streams.length === 0) return Promise.resolve([]);
+    return cctv.capture(streams, p);
+}
+
+/**
+ * @description 紀錄有哪些CCTV截圖,回傳串流代號
+ * @param {*} date
+ * @param {*} id
+ * @returns {string[]}
+ */
+Record.prototype.snapshots = function(date, id){
+    const p = this.dir(date, id);
+    if (!p) return [];
+    return fs.readdirSync(p)
+        .map(f => /^cctv_([A-Za-z0-9_-]+)\.jpg$/.exec(f))
+        .filter(m => m)
+        .map(m => m[1]);
+}
+
+/**
+ * @description CCTV截圖的檔案路徑,不存在回傳 null
+ * @param {*} date
+ * @param {*} id
+ * @param {*} name 串流代號
+ * @returns
+ */
+Record.prototype.snapshotFile = function(date, id, name){
+    const p = this.dir(date, id);
+    if (!p || !cctv.NAME_PATTERN.test(`${name}`)) return null;
+    const file = `${p}/cctv_${name}.jpg`;
+    return fs.existsSync(file) ? file : null;
+}
 
 Record.prototype.saveChunk = function(id, date, data) {
     return new Promise((resolve, reject) => {

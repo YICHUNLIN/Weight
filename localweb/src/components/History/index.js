@@ -10,6 +10,8 @@ import { GetUsers } from '../../action/auth';
 import { XLSX_write_ForRangeRecordsBydate } from '../com/ExportExcel';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp';
+import { useCctvStreams } from '../com/CctvView';
+import SnapshotButton from '../com/SnapshotButton';
 
 const modeMap = (m) => {
   const modes = {
@@ -20,11 +22,11 @@ const modeMap = (m) => {
   return ""
 }
 
-const Content = ({date, data, users}) => {
+const Content = ({date, data, users, showSnapshot}) => {
   const [open, setOpen] = useState(true)
   return <>
     <TableRow>
-      <TableCell colSpan={10}>
+      <TableCell colSpan={showSnapshot ? 11 : 10}>
         {date}
         <Button onClick={e => setOpen(!open)}>
           {open ? <ArrowDropDownIcon/> : <ArrowDropUpIcon/>}
@@ -45,6 +47,7 @@ const Content = ({date, data, users}) => {
         <TableCell>{ d.mode !== "supplementary" ? (new Date(d.createdAt)).toLocaleTimeString() : d.ptime}</TableCell>
         <TableCell>{ modeMap(d.mode)}</TableCell>
         <TableCell>{!users.hasOwnProperty(d.createdBy) ? "---" : users[d.createdBy].account}</TableCell>
+        {showSnapshot ? <TableCell>{d.mode !== "supplementary" ? <SnapshotButton date={date} id={d.id}/> : ''}</TableCell> : null}
       </TableRow>) : ''
     }
   </>
@@ -60,6 +63,7 @@ function History({ pathname }) {
       }
   )
   const [data, setData] = useState({})
+  const streams = useCctvStreams()
   useEffect(() => {
       getRangeRecord(search.start, search.end)
         .then(rr => {
@@ -124,6 +128,7 @@ function History({ pathname }) {
                   <TableCell>事件時間</TableCell>
                   <TableCell>輸入模式</TableCell>
                   <TableCell>紀錄者</TableCell>
+                  {streams.length > 0 ? <TableCell>照片</TableCell> : null}
               </TableRow>
           </TableHead>
           <TableBody>
@@ -133,6 +138,7 @@ function History({ pathname }) {
                                 key={`${date}_row_content`} 
                                 date={date} 
                                 users={users}
+                                showSnapshot={streams.length > 0}
                                 data={data[date]}/>)
             }
           </TableBody>

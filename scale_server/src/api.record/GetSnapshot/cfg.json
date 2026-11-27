@@ -1,0 +1,8 @@
+{
+    "name":"/:date/:id/snapshots/:name",
+    "method": "get",
+    "auth": true,
+    "pms":["SCALE_USE_LOCAL_CLIENT"],
+    "desc": "取得過磅紀錄的CCTV截圖(JPEG)",
+    "index": "index.js"
+}

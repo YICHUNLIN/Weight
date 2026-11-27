@@ -12,6 +12,15 @@ services:
       - /dev:/dev
       - /mnt/usb1/scale_server:/usr/src/app/data
       - ~/.env:/usr/src/app/.env
+    depends_on:
+      - go2rtc
+
+  # CCTV 轉串流(RTSP -> 瀏覽器可播的 MSE),設定檔只放在站點主機,見 docs/cctv.md
+  go2rtc:
+    image: alexxit/go2rtc
+    restart: always
+    volumes:
+      - /mnt/usb1/go2rtc:/config
 
 
   proxy:
@@ -26,6 +35,8 @@ services:
       - 443:443
     links:
       - scale_server
+      - go2rtc
     depends_on: 
       - scale_server
+      - go2rtc
   
