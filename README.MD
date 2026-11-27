@@ -95,3 +95,7 @@
 cd weight
 sudo docker up -d
 ```
+
+# 備份
+
+> 地磅資料每小時同步到 Garage,部署與還原步驟見 [docs/backup.md](docs/backup.md)

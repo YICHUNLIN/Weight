@@ -23,6 +23,18 @@ services:
       - /mnt/usb1/go2rtc:/config
 
 
+  backup:
+    image: scale-backup
+    build: ./backup
+    restart: always
+    env_file:
+      - path: /root/.backup.env
+        required: false
+    environment:
+      TZ: Asia/Taipei
+    volumes:
+      - /mnt/usb1/scale_server:/data:ro
+
   proxy:
     image: nginx
     restart: always
