@@ -46,6 +46,35 @@ export const GetSnapshots = (date, id) => {
 }
 
 /**
+ * @description 打包下載日期區間的截圖(ZIP),檔名由伺服器決定。區間內沒有照片時 resolve(false)
+ * @param {*} start YYYY-MM-DD
+ * @param {*} end YYYY-MM-DD
+ * @param {*} car 車號篩選,空字串表示不篩選
+ * @returns {Promise<boolean>}
+ */
+export const DownloadSnapshotsZip = (start, end, car) => {
+    return new Promise((resolve, reject) => {
+        axios.get(`${getScaleURL()}/api/record/snapshots/zip`, {...authConfig(), params: {start, end, car: car || undefined}, responseType: 'blob'})
+            .then(r => {
+                // API 需要登入標頭,不能直接用連結下載,所以取回 blob 後再交給瀏覽器存檔
+                const url = URL.createObjectURL(r.data);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `過磅照片-${start}_${end}.zip`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
+                resolve(true);
+            })
+            .catch(err => {
+                if (err.response && err.response.status === 404) return resolve(false);
+                reject(err);
+            })
+    })
+}
+
+/**
  * @description 取得一張截圖,API 需要登入所以不能直接放在 <img src>,改回傳 object URL(用完要 revoke)
  * @param {*} date
  * @param {*} id

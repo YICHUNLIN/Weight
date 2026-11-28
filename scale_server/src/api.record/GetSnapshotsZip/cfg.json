@@ -1,0 +1,8 @@
+{
+    "name":"/snapshots/zip",
+    "method": "get",
+    "auth": true,
+    "pms":["SCALE_USE_LOCAL_CLIENT"],
+    "desc": "打包下載時間區段的CCTV截圖?start=&end=&car=",
+    "index": "index.js"
+}

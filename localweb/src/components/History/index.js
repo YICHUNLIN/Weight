@@ -1,7 +1,7 @@
 
 import * as React from 'react';
 import PropTypes from 'prop-types';
-import {Table, TableHead, TableRow, TableCell, TableBody, TextField, Button} from '@mui/material';
+import {Table, TableHead, TableRow, TableCell, TableBody, TextField, Button, Typography} from '@mui/material';
 import { PageContainer, PageHeaderToolbar } from '@toolpad/core/PageContainer';
 import { getRangeRecord } from '../../action/scale';
 import { useEffect } from 'react';
@@ -12,6 +12,7 @@ import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp';
 import { useCctvStreams } from '../com/CctvView';
 import SnapshotButton from '../com/SnapshotButton';
+import { DownloadSnapshotsZip } from '../../action/cctv';
 
 const modeMap = (m) => {
   const modes = {
@@ -64,6 +65,8 @@ function History({ pathname }) {
   )
   const [data, setData] = useState({})
   const streams = useCctvStreams()
+  const [zipLoading, setZipLoading] = useState(false)
+  const [zipMessage, setZipMessage] = useState('')
   useEffect(() => {
       getRangeRecord(search.start, search.end)
         .then(rr => {
@@ -114,6 +117,18 @@ function History({ pathname }) {
         <Button onClick={e => {
           XLSX_write_ForRangeRecordsBydate(data, users)
         }}>匯出excel</Button>
+        {streams.length > 0 ? <Button loading={zipLoading} disabled={zipLoading} onClick={e => {
+          setZipLoading(true)
+          setZipMessage('')
+          DownloadSnapshotsZip(search.start, search.end, search.car)
+            .then(found => setZipMessage(found ? '' : '此區間沒有照片'))
+            .catch(err => {
+              console.log(err)
+              setZipMessage('下載照片失敗')
+            })
+            .finally(() => setZipLoading(false))
+        }}>下載照片</Button> : null}
+        {zipMessage ? <Typography color="text.secondary">{zipMessage}</Typography> : null}
       </PageHeaderToolbar>
       <Table>
           <TableHead>

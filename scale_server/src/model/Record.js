@@ -121,6 +121,34 @@ Record.prototype.snapshotFile = function(date, id, name){
     return fs.existsSync(file) ? file : null;
 }
 
+/**
+ * @description 列出日期區間內所有CCTV截圖與打包用的檔名,不含已刪除的紀錄
+ * @param {*} range array of date
+ * @param {*} car 車號篩選(包含即符合),空值表示不篩選
+ * @returns {Promise<{file: string, name: string}[]>}
+ */
+Record.prototype.snapshotExports = function(range, car){
+    const streams = cctv.getStreams(this.context.models.Config);
+    return this.findByRange(range).then(result => {
+        const used = {};
+        const list = [];
+        Object.keys(result).sort().forEach(date => {
+            result[date]
+                .filter(d => !car || `${d.car || ''}`.includes(car))
+                .forEach(d => {
+                    this.snapshots(date, d.id).forEach(stream => {
+                        let name = cctv.exportName(d, stream, streams);
+                        // 同一秒、同車號、同總重會撞名,後面的加上 -2、-3
+                        used[name] = (used[name] || 0) + 1;
+                        if (used[name] > 1) name = `${name}-${used[name]}`;
+                        list.push({file: this.snapshotFile(date, d.id, stream), name: `${name}.jpg`});
+                    })
+                })
+        })
+        return list;
+    })
+}
+
 Record.prototype.saveChunk = function(id, date, data) {
     return new Promise((resolve, reject) => {
         const p = `${this.path}/${date}`;

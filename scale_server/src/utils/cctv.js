@@ -47,4 +47,30 @@ function capture(streams, dir) {
     ));
 }
 
-module.exports = {getStreams, capture, NAME_PATTERN};
+// 檔名裡的時間固定用台灣時間:容器的時區是 UTC,不能靠系統設定
+const FILE_TIME_FORMAT = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Taipei', hourCycle: 'h23',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+});
+
+/**
+ * @description 打包下載用的照片檔名(不含副檔名):YYYY-MM-DD-hh-mm-ss+車輛+總重-CAM1
+ * @param {*} record 過磅紀錄(最新一版)
+ * @param {string} stream 照片的串流代號
+ * @param {string[]} streams 站點目前的串流代號,順序決定 CAM 編號
+ * @returns {string}
+ */
+function exportName(record, stream, streams) {
+    const p = FILE_TIME_FORMAT.formatToParts(new Date(record.createdAt))
+        .reduce((map, part) => ({...map, [part.type]: part.value}), {});
+    const time = `${p.year}-${p.month}-${p.day}-${p.hour}-${p.minute}-${p.second}`;
+    // 檔名不能用的字元換成底線,否則 ZIP 在 Windows 解不開或被當成子資料夾
+    const car = `${record.car || ''}`.trim().replace(/[\/\\:*?"<>|\x00-\x1f]/g, '_') || '無車號';
+    const index = streams.indexOf(stream);
+    // 照片的代號已不在目前設定裡(換過鏡頭)時沒有編號可用,直接用原本的代號
+    const cam = index >= 0 ? `CAM${index + 1}` : stream;
+    return `${time}+${car}+${record.number}-${cam}`;
+}
+
+module.exports = {getStreams, capture, exportName, NAME_PATTERN};
