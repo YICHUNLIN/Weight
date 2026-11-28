@@ -99,3 +99,7 @@ sudo docker up -d
 # 備份
 
 > 地磅資料每小時同步到 Garage,部署與還原步驟見 [docs/backup.md](docs/backup.md)
+
+# Discord 推送
+
+> 新增過磅紀錄時把資料與照片推到 Discord,設定與排錯見 [docs/discord.md](docs/discord.md)

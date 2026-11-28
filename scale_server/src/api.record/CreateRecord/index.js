@@ -1,6 +1,7 @@
 /**
  * @description 新增過磅紀錄
  */
+const discord = require('../../utils/discord');
 module.exports = function(context){
     const {ScaleObserveController} = context.controller;
     const {Record, Scale, Config} = context.models;
@@ -60,8 +61,11 @@ module.exports = function(context){
                 .then(
                     ({id, date}) =>{
                         res.status(200).json({code: 200, id, date, scale: {DATA,ERROR}})
-                        // 回應後才在背景擷取CCTV截圖,不讓攝影機拖慢或擋住過磅存檔
+                        // 回應後才在背景擷取CCTV截圖,不讓攝影機拖慢或擋住過磅存檔;
+                        // 截圖結束(不論成敗)再推到 Discord,照片才附得上
                         Record.captureSnapshots(date, id).catch(console.log)
+                            .then(() => discord.notifyRecord(context.models, date, id))
+                            .catch(console.log)
                     }             
                 )
                 .catch(err => res.status(400).json({code: 400, err}))

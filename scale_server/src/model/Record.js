@@ -80,6 +80,19 @@ Record.prototype.dir = function(date, id){
 }
 
 /**
+ * @description 取得單筆紀錄的最新一版,不存在回傳 null
+ * @param {*} date YYYY-MM-DD
+ * @param {*} id
+ * @returns
+ */
+Record.prototype.get = function(date, id){
+    const p = this.dir(date, id);
+    if (!p || !fs.existsSync(`${p}/metadata.json`)) return null;
+    const data = JSON.parse(fs.readFileSync(`${p}/metadata.json`));
+    return data[data.length - 1] || null;
+}
+
+/**
  * @description 擷取CCTV截圖存到紀錄的資料夾,不更動 metadata.json
  * @param {*} date
  * @param {*} id

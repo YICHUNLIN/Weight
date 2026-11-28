@@ -67,7 +67,8 @@ Config.prototype.setDefaultConfig = function(){
             AUTH_CLIENT_SECRET: {value: '', type: 'string'},
             AUTH_CLIENT_USER_ACCOUNT: {value: '', type: 'string'},
             AUTH_CLIENT_USER_PASSWORD: {value: '', type: 'string'},
-            CCTV_STREAMS: {value: '', type: 'string'}
+            CCTV_STREAMS: {value: '', type: 'string'},
+            DISCORD_RECORD_WEBHOOK: {value: '', type: 'string'}
         }))
         resolve()
     })
