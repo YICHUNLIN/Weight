@@ -6,7 +6,7 @@
 ## 備份了什麼
 
 - 有備份:`weights/`、`daily_configs/`、`items.json`
-- **沒有備份**:`config.json`(含認證密碼),請另外保存
+- **沒有備份**:`config.json` 與 `config.json*` 備份檔(含認證密碼),請另外保存
 
 遠端結構:
 
@@ -41,6 +41,20 @@
 沒有 `/root/.backup.env` 時其他服務照常啟動,`backup` 只會每小時在 log 記一次「缺少設定」。
 改過設定檔後要 `sudo docker compose up -d backup` 重建容器才會生效。
 
+## Discord 通知
+
+在 `/root/.backup.env` 加上 webhook 網址後,每次備份的結果(成功或失敗與原因)會推到 Discord:
+
+```
+BACKUP_DISCORD_WEBHOOK=https://discord.com/api/webhooks/...
+BACKUP_DISCORD_NOTIFY=always
+```
+
+- `BACKUP_DISCORD_NOTIFY`:`always`(預設,每小時每站一則)、`failure`(只在失敗時通知)、`off`。
+- webhook 網址等同密碼,拿到的人就能在頻道發言,只放在主機上,不進 repo。
+- 通知送不出去只會在 log 記一行,不影響備份本身。
+- 訊息以 `[bucket/站點]` 開頭,用來分辨是哪一站。
+
 ## 查看狀態
 
 ```shell
@@ -48,7 +62,15 @@ sudo docker compose logs --tail 50 backup
 ```
 
 每次執行會有一行 `開始` 與一行 `成功` 或 `失敗:<原因>`。失敗不需要處理,下一個整點會自動重試;
-連續失敗時常見原因:金鑰錯誤(403)、斷網、來源目錄是空的(磁碟沒掛上)。
+連續失敗時常見原因:
+
+| log 中的錯誤 | 原因 |
+| --- | --- |
+| `Source address not allowed for this bucket` | 站點的對外 IP 不在 s3.kmn.tw 的白名單(2026-11-28 兩站都是 59.120.127.133) |
+| `AuthorizationHeaderMalformed ... expected: .../kmn/s3/...` | `BACKUP_S3_REGION` 填錯,要填 `kmn` |
+| `Operation is not allowed for this key` | 金鑰對該 bucket 沒有讀寫權限 |
+| `Invalid signature` / `SignatureDoesNotMatch` | secret key 填錯 |
+| `來源 /data 不存在或是空的` | 資料磁碟沒掛上 |
 
 要立刻手動跑一次:
 

@@ -18,11 +18,11 @@
   - 被覆蓋/刪除的檔案保留歷史版本
   - 備份失敗時可從 log 查到原因
   - 還原步驟文件
+  - 每次備份的結果(成功或失敗)推到 Discord(2026-11-28 使用者追加)
 - **不包含**
   - `config.json`(內含 AUTH_CLIENT_SECRET 與帳號密碼,依決議排除,需另外手動保存)
   - `scale_server_global`(VPS)與 `scale_ws` 的資料
   - Garage 本身的建置、bucket 與金鑰的建立(由使用者在 Garage 端完成)
-  - 備份失敗的主動通知(LINE/Email 等),之後再做
   - 歷史版本的自動清除(見開放問題)
 
 ## 需求細節
@@ -63,13 +63,25 @@ s3://<bucket>/<site>/history/<YYYY-MM-DD_HHMM>/...  ← 該次同步被覆蓋或
 ```
 BACKUP_SITE=hq
 BACKUP_S3_ENDPOINT=https://s3.kmn.tw
-BACKUP_S3_REGION=garage
+BACKUP_S3_REGION=kmn
 BACKUP_S3_BUCKET=<bucket>
 BACKUP_S3_ACCESS_KEY=...
 BACKUP_S3_SECRET_KEY=...
 ```
 
 repo 內附 `backup/.env.example` 作為範本。
+
+### Discord 通知(2026-11-28 追加)
+
+- `/root/.backup.env` 設了 `BACKUP_DISCORD_WEBHOOK` 才會送;網址等同密碼,不進 repo
+- `BACKUP_DISCORD_NOTIFY`:`always`(預設,每次都送)、`failure`(只送失敗)、`off`
+- 成功訊息含上傳檔案數與移入 history 的舊版數;失敗訊息含原因
+- 通知送不出去只記 log,不影響備份結果
+
+### 實作後的修正(2026-11-28)
+
+- 排除規則由 `config.json` 擴大為 `config.json*`:站點上有 `config.json.bak-20261128` 這類同樣含密碼的備份檔
+- s3.kmn.tw 的區域名稱是 `kmn`,不是 Garage 預設的 `garage`
 
 ## 技術做法
 
@@ -105,6 +117,7 @@ repo 內附 `backup/.env.example` 作為範本。
 - [ ] 金鑰填錯或斷網時,log 有明確錯誤,`scale_server` 與 `proxy` 正常運作,下一次自動重試
 - [ ] 依 `docs/backup.md` 的步驟,能把 Garage 上的資料還原到一個空目錄
 - [ ] repo 內沒有任何金鑰
+- [ ] 備份成功與失敗各有一則 Discord 訊息送達
 
 ## 現況查核(2026-11-27)
 
