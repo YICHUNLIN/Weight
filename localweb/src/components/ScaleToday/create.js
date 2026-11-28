@@ -16,7 +16,6 @@ import { useState } from 'react';
 import OptSelect from '../com/OptSelect';
 import { createRecord } from '../../action/scale';
 import CheckOptions from './checkOptions';
-import CctvView from '../com/CctvView';
 
 function TransactionDialog({ payload, open, onClose }) {
   const [loading, setLoading] = useState(false);
@@ -100,14 +99,13 @@ const InOutSelect = ({onChange}) => {
   );
 }
 
-function RecordForms({items, dc, streams}) {
+function RecordForms({items, dc}) {
   const { formData, setFormData } = useFormContext();
   const Update = (data) => {
     setFormData({...formData, ...data})
   }
   return (
           <List>
-            {streams && streams.length > 0 ? <ListItem><CctvView streams={streams}/></ListItem> : null}
             <ListItem>
                 <InOutSelect onChange={value =>Update({ inorout: value})}/>
             </ListItem>
@@ -186,7 +184,7 @@ function RecordForms({items, dc, streams}) {
   );
 }
 
-function Content({onUpdate, onInit, items, dc, streams}) {
+function Content({onUpdate, onInit, items, dc}) {
   const dialogs = useDialogs();
 
   return (
@@ -194,7 +192,7 @@ function Content({onUpdate, onInit, items, dc, streams}) {
         onClick={async () => {
           onInit()
           const data = await dialogs.open(TransactionDialog, {
-            component: <RecordForms items={items} dc={dc} streams={streams}/>
+            component: <RecordForms items={items} dc={dc}/>
           });
           onUpdate()
         }}
@@ -215,7 +213,7 @@ const initFormData = {
     desc: "",
     client: ""
   };
-export default function Create({onUpdate, items, dc, scaleState, streams}) {
+export default function Create({onUpdate, items, dc, scaleState}) {
   const [formData, setFormData] = React.useState(initFormData);
 
   const contextValue = React.useMemo(() => ({ formData, setFormData }), [formData]);
@@ -227,7 +225,7 @@ export default function Create({onUpdate, items, dc, scaleState, streams}) {
   return (
     <FormContext.Provider value={contextValue}>
       <DialogsProvider>
-        <Content onUpdate={onUpdate} dc={dc} items={items} streams={streams} onInit={e => {
+        <Content onUpdate={onUpdate} dc={dc} items={items} onInit={e => {
           setFormData(initFormData)
         }}/>
       </DialogsProvider>

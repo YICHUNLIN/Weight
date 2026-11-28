@@ -93,7 +93,6 @@ function ScaleToday({ pathname }) {
         <Create 
           dc={dc}
           items={items}
-          streams={streams}
           scaleState={scaleState}
           onUpdate={e => {
             getData()
