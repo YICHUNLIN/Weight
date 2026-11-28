@@ -15,7 +15,8 @@
 <bucket>/<site>/history/<YYYY-MM-DD_HHMM>/  該次同步被覆蓋或刪除的舊檔
 ```
 
-站點前綴:總公司 `hq`、預拌廠工務所 `plant`。
+目前的對應(2026-11-28):總公司用 bucket `weightscale01`、預拌廠工務所用 `weightscale02`,各有自己的金鑰,前綴都是 `hq`。
+金鑰只對自己的 bucket 有權限,bucket 與金鑰配錯會得到 `Operation is not allowed for this key`。
 
 ## 部署(每站做一次)
 

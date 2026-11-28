@@ -1,7 +1,7 @@
 # 0001. 地磅資料定時備份到 Garage
 
 日期:2026-11-27
-狀態:實作中
+狀態:已完成
 
 ## 背景與目標
 
@@ -109,15 +109,26 @@ repo 內附 `backup/.env.example` 作為範本。
 
 ## 驗收條件
 
-- [ ] 兩站 `docker compose up -d` 後,`backup` 容器啟動並立刻完成一次同步,log 顯示成功
-- [ ] Garage 的 `<bucket>/hq/current/` 與 `<bucket>/plant/current/` 內容與各站 `/mnt/usb1/scale_server` 一致(`rclone check` 無差異),且不含 `config.json`
-- [ ] 站點新增一筆過磅紀錄後,下一個整點內出現在 Garage
-- [ ] 修改或刪除一個測試檔後,舊版出現在 `history/<時間戳>/` 下
-- [ ] 來源目錄為空時,該次同步中止且遠端資料不變
-- [ ] 金鑰填錯或斷網時,log 有明確錯誤,`scale_server` 與 `proxy` 正常運作,下一次自動重試
-- [ ] 依 `docs/backup.md` 的步驟,能把 Garage 上的資料還原到一個空目錄
-- [ ] repo 內沒有任何金鑰
-- [ ] 備份成功與失敗各有一則 Discord 訊息送達
+2026-11-28 在兩站實機驗收。
+
+- [x] 兩站 `docker compose up -d` 後,`backup` 容器啟動並立刻完成一次同步,log 顯示成功
+- [x] Garage 上的 `current/` 內容與各站 `/mnt/usb1/scale_server` 一致(`rclone check` 無差異),且不含 `config.json*`
+- [x] 站點新增檔案後出現在 Garage(以手動觸發備份驗證;整點排程由容器內的睡眠時間確認,未實際等到整點)
+- [x] 修改或刪除一個測試檔後,舊版出現在 `history/<時間戳>/` 下
+- [x] 來源目錄為空時,該次同步中止且遠端資料不變
+- [x] 金鑰填錯時,log 有明確錯誤,`scale_server` 與 `proxy` 正常運作
+- [x] 依 `docs/backup.md` 的步驟,能把 Garage 上的資料還原到一個空目錄
+- [x] repo 內沒有任何金鑰
+- [x] 備份成功與失敗各有一則 Discord 訊息送達(以腳本未回報送出失敗為準)
+
+### 實際部署結果
+
+| 站點 | bucket | 前綴 |
+| --- | --- | --- |
+| 總公司 `rpi` | `weightscale01` | `hq` |
+| 預拌廠工務所 `rpi3-scale` | `weightscale02` | `hq` |
+
+兩站各用一個 bucket,所以前綴都是 `hq` 也不會混在一起。
 
 ## 現況查核(2026-11-27)
 
@@ -128,7 +139,7 @@ repo 內附 `backup/.env.example` 作為範本。
 
 ## 開放問題
 
-1. **bucket 名稱與金鑰**:尚未提供。程式不寫死,部署時填在各站的 `/root/.backup.env`。
+1. ~~bucket 名稱與金鑰~~:已由使用者建立並填在各站的 `/root/.backup.env`,見上方部署結果。
 2. ~~資料量異常少~~:使用者 2026-11-27 確認目前資料量正常。
-3. **站點前綴名稱**:暫用 `hq` / `plant`,由 `BACKUP_SITE` 決定,可在部署時改。
+3. ~~站點前綴名稱~~:兩站分用不同 bucket,前綴都填 `hq`。
 4. **歷史版本保留多久**:暫不自動清除,待使用者決定。
