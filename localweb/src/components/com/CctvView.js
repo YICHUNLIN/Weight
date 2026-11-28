@@ -25,8 +25,9 @@ const loadPlayer = () => {
         class ScaleCctvVideo extends VideoRTC {
           constructor() {
             super();
-            // 只用 MSE:經 nginx 與 Tailscale 都走同一條 WebSocket,不需要另外開 WebRTC 的埠
-            this.mode = 'mse';
+            // 只用同一條 WebSocket 能走的模式(經 nginx 與 Tailscale 都通),不用 WebRTC。
+            // 優先 MSE(H.264);攝影機只給得出 JPEG/MJPEG 時,go2rtc 會回錯誤,播放元件自動退到 mjpeg
+            this.mode = 'mse,mjpeg';
             this.media = 'video';
             this.RECONNECT_TIMEOUT = RETRY_MS;
           }
@@ -59,6 +60,7 @@ const Stream = ({ name }) => {
     let retry = null;
     let stopped = false;
     let lastTime = -1;
+    let lastPoster = '';
     let lastProgress = Date.now();
 
     const watch = () => {
@@ -67,11 +69,14 @@ const Stream = ({ name }) => {
         lastProgress = Date.now();
         return;
       }
+      // MSE 模式看播放時間有沒有前進;mjpeg 模式每一格是換 poster,播放時間不會動
       const t = el.video ? el.video.currentTime : 0;
-      if (t !== lastTime) {
+      const poster = el.video ? el.video.poster : '';
+      if (t !== lastTime || poster !== lastPoster) {
         lastTime = t;
+        lastPoster = poster;
         lastProgress = Date.now();
-        if (t > 0) setState('live');
+        if (t > 0 || poster) setState('live');
         return;
       }
       if (Date.now() - lastProgress > STALL_MS) {

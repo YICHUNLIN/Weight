@@ -5,7 +5,7 @@
 ## 運作方式
 
 ```
-攝影機 --RTSP--> go2rtc 容器 --WebSocket(MSE)--> nginx /cctv/ --> 瀏覽器
+攝影機 --RTSP 或 HTTP JPEG--> go2rtc 容器 --WebSocket(MSE,不行則 MJPEG)--> nginx /cctv/ --> 瀏覽器
                       \--JPEG 單張--> scale_server --> data/weights/<日期>/<id>/cctv_<代號>.jpg
 ```
 
@@ -43,8 +43,21 @@ streams:
 - 密碼有特殊字元(`@ : / # ?` 等)要做 URL 編碼,例如 `@` 寫成 `%40`。
 - 請用**子碼流**且編碼為 **H.264**。H.265 多數瀏覽器不能播;若攝影機只有 H.265,
   可寫成 `ffmpeg:rtsp://...#video=h264` 讓 go2rtc 轉碼,但樹莓派 3 的 CPU 負擔會明顯增加。
-- RTSP 路徑依廠牌而異。AVTECH 常見的是 `/live/h264`(單支攝影機)或 `/live/h264/ch1`(DVR/NVR 的第 1 路),
-  **這兩個尚未在現場帶帳密驗證**,以設備說明書或實測為準。
+- RTSP 路徑依廠牌而異,以設備說明書或實測為準。
+- **攝影機的 RTSP 不能用時,可以改用 HTTP 來源**。go2rtc 會反覆抓單張 JPEG 組成影像,網頁自動改用 MJPEG 模式播放,
+  存檔截圖也照常運作:
+  ```yaml
+  streams:
+    scale1: http://帳號:密碼@攝影機IP:埠/單張JPEG的網址
+  ```
+
+### AVTECH AVM2451(預拌廠工務所,2026-11-28 實測)
+
+- RTSP(`/live/h264`,埠 554 與 88)帳密驗證與 SETUP、PLAY 都回 200,但攝影機隨即斷線、不送畫面,
+  go2rtc 與 ffmpeg(TCP、UDP)結果相同,原因未查明。
+- 改用 HTTP 單張 JPEG:`http://帳號:密碼@攝影機IP:88/cgi-bin/guest/Video.cgi?media=JPEG`,
+  1280x720、每張約 100 KB,經 go2rtc 約每秒 6 張。
+- 同一支 CGI 的 `media=MJPEG` 雖然每秒 27 張,但只有 352x240,不採用。
 
 ### 3. 告訴 scale_server 有哪些鏡頭
 
@@ -85,7 +98,7 @@ sudo docker compose exec go2rtc sh -c "wget -qO /tmp/f.jpg 'http://127.0.0.1:198
 | 現象 | 可能原因 |
 |------|----------|
 | 一直顯示「無法取得影像」 | `go2rtc.yaml` 的帳密或 RTSP 路徑錯誤;樹莓派連不到攝影機;看 `docker compose logs go2rtc` |
-| 有截圖但即時影像是黑的 | 串流是 H.265,改用 H.264 子碼流 |
+| 有截圖但即時影像是黑的 | 串流是 H.265,改用 H.264 子碼流,或改用上面的 HTTP JPEG 來源 |
 | 頁面完全沒有影像區塊 | `config.json` 沒有 `CCTV_STREAMS`,或代號含不允許的字元 |
 | 按相機圖示顯示「沒有照片」 | 該筆建立時攝影機斷線、建立於啟用 CCTV 之前,或是補件紀錄;`docker compose logs scale_server` 找 `[CCTV] snapshot failed` |
 
