@@ -13,6 +13,9 @@ import Update from './update';
 import { GetUsers } from '../../action/auth';
 import { GetDailyConfig, GetItems, GetScale } from '../../action/cfg';
 import DeleteDialog from './delete';
+import CctvView, { useCctvStreams } from '../com/CctvView';
+import SnapshotButton from '../com/SnapshotButton';
+import { Box } from '@mui/material';
 
 const ActionOptios = ({d, user, onUpdate, onDelete, items}) => {
   return <TableCell>
@@ -52,6 +55,7 @@ function ScaleToday({ pathname }) {
   const [items, setItems] = useState([])
   const [dc, setDailyConfig] = useState({})
   const [scaleState, setScaleState] = useState({})
+  const streams = useCctvStreams()
 
   const getData = () => {
     findDataByDate(today)
@@ -89,12 +93,18 @@ function ScaleToday({ pathname }) {
         <Create 
           dc={dc}
           items={items}
+          streams={streams}
           scaleState={scaleState}
           onUpdate={e => {
             getData()
           }}/>
       </PageHeaderToolbar>
-      <Status scaleState={scaleState}/>
+      <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+        <Box sx={{ flex: '1 1 275px' }}>
+          <Status scaleState={scaleState}/>
+        </Box>
+        <CctvView streams={streams} sx={{ flex: '2 1 480px', width: 'auto' }}/>
+      </Box>
       <Table>
           <TableHead>
               <TableRow>
@@ -107,6 +117,7 @@ function ScaleToday({ pathname }) {
                   <TableCell>車輛/司機</TableCell>
                   <TableCell>時間</TableCell>
                   <TableCell>紀錄者</TableCell>
+                  {streams.length > 0 ? <TableCell>照片</TableCell> : null}
                   <TableCell></TableCell>
               </TableRow>
           </TableHead>
@@ -124,6 +135,7 @@ function ScaleToday({ pathname }) {
                 <TableCell>{d.car} / {d.driver}</TableCell>
                 <TableCell>{ (new Date(d.createdAt)).toLocaleTimeString()}</TableCell>
                 <TableCell>{!users.hasOwnProperty(d.createdBy) ? "---" : users[d.createdBy].account}</TableCell>
+                {streams.length > 0 ? <TableCell><SnapshotButton date={today} id={d.id}/></TableCell> : null}
                 <ActionOptios 
                   d={d} 
                   user={user}

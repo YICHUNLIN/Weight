@@ -1,0 +1,8 @@
+{
+    "name":"/cctv",
+    "method": "get",
+    "auth": true,
+    "pms":[],
+    "desc": "取得此站點的CCTV串流代號",
+    "index": "index.js"
+}
