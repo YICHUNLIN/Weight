@@ -150,7 +150,8 @@ export const useCctvStreams = () => {
 export default function CctvView({ streams, sx }) {
   if (!streams || streams.length === 0) return null;
   return (
-    <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', width: '100%', ...sx }}>
+    // 每支鏡頭最寬 640px:頁面上下排列時不讓影像撐滿整頁寬、把下方的清單推出畫面
+    <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', width: '100%', maxWidth: `${streams.length * 640}px`, ...sx }}>
       {streams.map(name => <Stream key={`cctv_${name}`} name={name} />)}
     </Box>
   );

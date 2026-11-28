@@ -15,7 +15,7 @@ import { GetDailyConfig, GetItems, GetScale } from '../../action/cfg';
 import DeleteDialog from './delete';
 import CctvView, { useCctvStreams } from '../com/CctvView';
 import SnapshotButton from '../com/SnapshotButton';
-import { Box } from '@mui/material';
+import { Stack } from '@mui/material';
 
 const ActionOptios = ({d, user, onUpdate, onDelete, items}) => {
   return <TableCell>
@@ -99,12 +99,9 @@ function ScaleToday({ pathname }) {
             getData()
           }}/>
       </PageHeaderToolbar>
-      <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        <Box sx={{ flex: '1 1 275px' }}>
-          <Status scaleState={scaleState}/>
-        </Box>
-        <CctvView streams={streams} sx={{ flex: '2 1 480px', width: 'auto' }}/>
-      </Box>
+      <Stack spacing={2}>
+      <Status scaleState={scaleState}/>
+      <CctvView streams={streams}/>
       <Table>
           <TableHead>
               <TableRow>
@@ -150,6 +147,7 @@ function ScaleToday({ pathname }) {
             }
           </TableBody>
       </Table>
+      </Stack>
   </PageContainer>
   );
 }
