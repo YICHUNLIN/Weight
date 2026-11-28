@@ -77,6 +77,22 @@ sudo docker compose up -d --build
 
 之後只改 `go2rtc.yaml` 時:`sudo docker compose restart go2rtc`;只改 `config.json` 不必重啟。
 
+### 總公司(2026-11-28 實測)
+
+兩支鏡頭,`CCTV_STREAMS` 為 `scale1,scale2`,頁面左右並排。
+
+- `scale1`:AVTECH AVM2451,與預拌廠同型,RTSP 同樣握手後即斷線,改用 HTTP 單張 JPEG。
+  但這支每張要約 1.1 秒(預拌廠那支 0.13 秒),即時影像約每秒 1 張,原因未查明。
+  若要流暢可改用 `media=MJPEG`(每秒約 28 張,但只有 352x240,存檔照片也會變小)。
+- `scale2`:登入提示格式像大華(Dahua)系列,RTSP 路徑 `/cam/realmonitor?channel=1&subtype=1`(子碼流,704x480)。
+  主、子碼流都是 **H.265**,所以經 ffmpeg 轉成 H.264:
+  ```yaml
+  scale2: "ffmpeg:rtsp://帳號:密碼@攝影機IP:554/cam/realmonitor?channel=1&subtype=1#video=h264"
+  ```
+  整行要加引號,否則 YAML 會把 `#video=h264` 當成註解。
+  有人開著頁面時,子碼流轉碼約佔樹莓派 4 一顆核心的 45%;主碼流(`subtype=0`,1280x720)約 110%,未採用。
+  到攝影機設定頁把編碼改成 H.264 就不必轉碼,也能直接用主碼流。
+
 ## 驗證
 
 ```bash
