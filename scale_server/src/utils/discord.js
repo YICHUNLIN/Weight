@@ -54,6 +54,9 @@ function buildPayload(record, hasPhoto) {
         .reduce((map, part) => ({...map, [part.type]: part.value}), {});
     const net = (typeof record.number === 'number' && typeof record.empty === 'number')
         ? record.number - record.empty : undefined;
+    // 和網頁一致:進場填的是來源,出場填的是目的地
+    const place = record.inorout === 'INPORT' ? '來源'
+        : record.inorout === 'EXPORT' ? '目的地' : '來源/目的地';
     const embed = {
         title: '🚛 過磅紀錄',
         color: 0x2e7d32,
@@ -61,7 +64,10 @@ function buildPayload(record, hasPhoto) {
             {name: '日期', value: `${p.year}-${p.month}-${p.day}`, inline: true},
             {name: '時間', value: `${p.hour}:${p.minute}:${p.second}`, inline: true},
             {name: '車號', value: text(record.car, '(未填)'), inline: true},
-            {name: '貨物內容', value: text(record.item, '(未填)'), inline: false},
+            {name: '貨物內容', value: text(record.item, '(未填)'), inline: true},
+            {name: place, value: text(record.source_or_destination, '(未填)'), inline: true},
+            // 空白欄位:讓上面兩欄和重量三欄各自成一列
+            {name: '\u200b', value: '\u200b', inline: true},
             {name: '總重', value: weight(record.number), inline: true},
             {name: '空重', value: weight(record.empty), inline: true},
             {name: '淨重', value: weight(net), inline: true}
