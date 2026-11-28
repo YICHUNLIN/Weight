@@ -24,12 +24,15 @@
     "AUTH_CLIENT_ID": {"value": "", "type": "string"},
     "AUTH_CLIENT_SECRET": {"value": "", "type": "string"},
     "AUTH_CLIENT_USER_ACCOUNT": {"value": "", "type": "string"},
-    "AUTH_CLIENT_USER_PASSWORD": {"value": "", "type": "string"}
+    "AUTH_CLIENT_USER_PASSWORD": {"value": "", "type": "string"},
+    "CCTV_STREAMS": {"value": "", "type": "string"}
 }
 
 ```
 
 
+
+`CCTV_STREAMS`:過磅頁面要顯示的 CCTV 串流代號(逗號分隔),留空表示此站點沒有攝影機。設定方式見 [docs/cctv.md](docs/cctv.md)。
 
 ## items
 

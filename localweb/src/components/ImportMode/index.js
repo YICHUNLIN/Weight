@@ -2,7 +2,7 @@
 import * as React from 'react';
 import PropTypes from 'prop-types';
 import { PageContainer,PageHeaderToolbar } from '@toolpad/core/PageContainer';
-import { Box, Button, Table, TableBody, TableCell, TableHead, TableRow, Typography,Card, CardContent, FormControlLabel } from '@mui/material';
+import { Box, Button, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography,Card, CardContent, FormControlLabel } from '@mui/material';
 import { useEffect,useState } from 'react';
 import OptSelect from '../com/OptSelect';
 import { GetDailyConfig, GetItems,GetScale } from '../../action/cfg';
@@ -15,6 +15,8 @@ import Checkbox from '@mui/material/Checkbox';
 import Update from './update';
 import DeleteDialog from './delete'
 import { useGlobalContext } from '../../storage/context';
+import CctvView, { useCctvStreams } from '../com/CctvView';
+import SnapshotButton from '../com/SnapshotButton';
 const ActionOptios = ({d, user, onUpdate, onDelete, items}) => {
   return <TableCell>
     
@@ -83,6 +85,7 @@ function ImportMode({ pathname }) {
   const [list, setList] = useState([]);
   const [isAutoGetWeight, setIsAutoGetWeight] = useState(true);
   const [items, setItems] = useState([])
+  const streams = useCctvStreams()
   const getData = () => {
         findDataByDate(today)
           .then(setList)
@@ -161,7 +164,9 @@ function ImportMode({ pathname }) {
           }).catch(console.log)
       }}>新增</Button>
     </PageHeaderToolbar>
+    <Stack spacing={2}>
     <Status scaleState={scaleState}/>
+    <CctvView streams={streams}/>
     <Table>
         <TableHead>
             <TableRow>
@@ -174,6 +179,7 @@ function ImportMode({ pathname }) {
                 <TableCell>車輛/司機</TableCell>
                 <TableCell>時間</TableCell>
                 <TableCell>紀錄者</TableCell>
+                {streams.length > 0 ? <TableCell>照片</TableCell> : null}
                 <TableCell></TableCell>
             </TableRow>
         </TableHead>
@@ -191,6 +197,7 @@ function ImportMode({ pathname }) {
                 <TableCell>{d.car} / {d.driver}</TableCell>
                 <TableCell>{ (new Date(d.createdAt)).toLocaleTimeString()}</TableCell>
                 <TableCell>{!users.hasOwnProperty(d.createdBy) ? "---" : users[d.createdBy].account}</TableCell>
+                {streams.length > 0 ? <TableCell><SnapshotButton date={today} id={d.id}/></TableCell> : null}
                 <ActionOptios 
                   d={d} 
                   user={user}
@@ -205,6 +212,7 @@ function ImportMode({ pathname }) {
             }
         </TableBody>
     </Table>
+    </Stack>
   </PageContainer>
   );
 }

@@ -59,7 +59,9 @@ module.exports = function(context){
             Record.create(req.body)
                 .then(
                     ({id, date}) =>{
-                        return res.status(200).json({code: 200, id, date, scale: {DATA,ERROR}})
+                        res.status(200).json({code: 200, id, date, scale: {DATA,ERROR}})
+                        // 回應後才在背景擷取CCTV截圖,不讓攝影機拖慢或擋住過磅存檔
+                        Record.captureSnapshots(date, id).catch(console.log)
                     }             
                 )
                 .catch(err => res.status(400).json({code: 400, err}))
