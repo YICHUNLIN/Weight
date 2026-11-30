@@ -10,7 +10,7 @@ STATE="${BACKUP_STATE_DIR:-/var/lib/backup}"
 mkdir -p "$STATE" 2>/dev/null
 
 # Discord 通知(有設 BACKUP_DISCORD_WEBHOOK 才送)。BACKUP_DISCORD_NOTIFY:
-#   daily(預設)每天一則總結;always 每次都送;failure 只送失敗;off 不送。
+#   daily(預設)每天一則總結,另外在開始失敗與恢復時各送一則;always 每次都送;failure 只送失敗;off 不送。
 # 通知送不出去只記 log,不影響備份結果。
 MODE="${BACKUP_DISCORD_NOTIFY:-daily}"
 DAILY_HOUR="${BACKUP_DISCORD_DAILY_HOUR:-8}"
@@ -26,12 +26,31 @@ discord() { # $1=已用 san 處理過的內容(可含 \n 換行)
         -d "{\"content\":\"$1\"}" "$BACKUP_DISCORD_WEBHOOK" 2>/dev/null
 }
 
-# 單次結果的即時通知(always / failure 模式)
+# 單次結果的即時通知。
+#   always / failure:照字面,每次或每次失敗都送。
+#   daily:只在「開始失敗」與「恢復正常」時各送一則;連續失敗期間不重複送,細節留給每日總結。
 notify() { # $1=ok|fail  $2=訊息
     [ -n "${BACKUP_DISCORD_WEBHOOK:-}" ] || return 0
     case "$MODE" in
         always) ;;
         failure) [ "$1" = fail ] || return 0 ;;
+        daily)
+            if [ "$1" = fail ]; then
+                [ -f "$STATE/failing" ] && return 0
+                # 送出去才記下「已通知」;送不出去(多半是斷網)下次失敗再試
+                if discord "$(san "❌ 地磅備份 [$LABEL] $2")"; then
+                    date '+%m-%d %H:%M' > "$STATE/failing"
+                else
+                    log "Discord 通知送出失敗"
+                fi
+            elif [ -f "$STATE/failing" ]; then
+                if discord "$(san "✅ 地磅備份 [$LABEL] 已恢復正常(自 $(cat "$STATE/failing") 起失敗)")"; then
+                    rm -f "$STATE/failing"
+                else
+                    log "Discord 通知送出失敗"
+                fi
+            fi
+            return 0 ;;
         *) return 0 ;;
     esac
     if [ "$1" = ok ]; then icon="✅"; else icon="❌"; fi
