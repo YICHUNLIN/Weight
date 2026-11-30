@@ -78,6 +78,12 @@ repo 內附 `backup/.env.example` 作為範本。
 - 成功訊息含上傳檔案數與移入 history 的舊版數;失敗訊息含原因
 - 通知送不出去只記 log,不影響備份結果
 
+### 通知頻率改為每日總結(2026-12-01 使用者要求)
+
+- 每小時每站一則太頻繁,`BACKUP_DISCORD_NOTIFY` 新增 `daily` 並改為預設:每天 `BACKUP_DISCORD_DAILY_HOUR` 點(預設 8)送一則總結
+- 總結內容:期間內備份次數、成功/失敗次數、上傳檔案數、移入 history 的舊版數、最後一次失敗的時間與原因、目前狀態
+- 取捨:`daily` 模式下失敗不會立刻通知,最久晚一天才知道;`always`、`failure` 仍可選
+
 ### 實作後的修正(2026-11-28)
 
 - 排除規則由 `config.json` 擴大為 `config.json*`:站點上有 `config.json.bak-20261128` 這類同樣含密碼的備份檔

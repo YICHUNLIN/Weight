@@ -44,14 +44,24 @@
 
 ## Discord 通知
 
-在 `/root/.backup.env` 加上 webhook 網址後,每次備份的結果(成功或失敗與原因)會推到 Discord:
+在 `/root/.backup.env` 加上 webhook 網址後,備份結果會推到 Discord。預設每天一則總結:
 
 ```
 BACKUP_DISCORD_WEBHOOK=https://discord.com/api/webhooks/...
-BACKUP_DISCORD_NOTIFY=always
+BACKUP_DISCORD_NOTIFY=daily
+BACKUP_DISCORD_DAILY_HOUR=8
 ```
 
-- `BACKUP_DISCORD_NOTIFY`:`always`(預設,每小時每站一則)、`failure`(只在失敗時通知)、`off`。
+- `BACKUP_DISCORD_NOTIFY`:
+  - `daily`(預設):每天過了 `BACKUP_DISCORD_DAILY_HOUR` 點(台灣時間,預設 8)的第一次備份後送一則總結,
+    內容是上次總結以來的備份次數、成功與失敗次數、上傳檔案數、移入 history 的舊版數、最後一次失敗的時間與原因、目前狀態。
+  - `always`:每次備份都送一則(每小時每站一則)。
+  - `failure`:只在失敗時立刻送。
+  - `off`:不送。
+- **`daily` 模式下失敗不會立刻通知**,要等到下一次總結才看得到,最久會晚一天。想要失敗立刻知道就用 `failure`。
+- 總結開頭的圖示:✅ 全部成功、⚠️ 有失敗、❌ 全部失敗。
+- 總結沒送出去(斷網)時紀錄會保留,下一個整點再試。
+- 累計紀錄放在容器內,`backup` 容器重建後從頭累計;重建當天若已過總結時間,第一則總結從隔天開始。
 - webhook 網址等同密碼,拿到的人就能在頻道發言,只放在主機上,不進 repo。
 - 通知送不出去只會在 log 記一行,不影響備份本身。
 - 訊息以 `[bucket/站點]` 開頭,用來分辨是哪一站。
